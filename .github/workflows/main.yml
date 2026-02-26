@@ -1,0 +1,31 @@
+name: AASA Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check AASA
+        run: |
+          set -euxo pipefail
+          echo "== HEAD well-known =="
+          curl -sS -I https://junjincorp.com/.well-known/apple-app-site-association
+          echo
+          echo "== GET well-known (first bytes) =="
+          curl -sS https://junjincorp.com/.well-known/apple-app-site-association | head -c 120 | cat
+          echo
+          echo "== Parse JSON well-known =="
+          curl -sS https://junjincorp.com/.well-known/apple-app-site-association | python3 -m json.tool > /dev/null
+          echo "OK"
+          echo
+          echo "== HEAD root =="
+          curl -sS -I https://junjincorp.com/apple-app-site-association
+          echo
+          echo "== GET root (first bytes) =="
+          curl -sS https://junjincorp.com/apple-app-site-association | head -c 120 | cat
+          echo
+          echo "== Parse JSON root =="
+          curl -sS https://junjincorp.com/apple-app-site-association | python3 -m json.tool > /dev/null
+          echo "OK"
